@@ -330,13 +330,11 @@
         }
 
         /* ===== ALERTE ACTIVITÉ (propriétaire) ===== */
-        .sales-alert { display: none; align-items: flex-start; gap: 14px; margin: 0 0 1.4rem; padding: 16px 20px; border-radius: 14px; background: linear-gradient(135deg, #fff4e5, #ffe3e3); border: 1px solid #f5b5a8; border-left: 6px solid #d9381e; color: #5a1a10; box-shadow: 0 6px 20px rgba(217,56,30,0.12); animation: salesAlertPulse 2.6s ease-in-out infinite; }
+        .sales-alert { display: none; align-items: flex-start; gap: 14px; margin: 0 0 1.4rem; padding: 16px 20px; border-radius: 14px; background: #faf8f3; border: 1px solid #eee; border-left: 6px solid var(--gold, #c9a84c); color: #4a3f2a; }
         .sales-alert.show { display: flex; }
-        .sales-alert .sa-icon { font-size: 26px; color: #d9381e; line-height: 1; }
-        .sales-alert h4 { font-size: 15px; margin-bottom: 4px; color: #b3260f; }
+        .sales-alert .sa-icon { font-size: 22px; color: var(--gold, #c9a84c); line-height: 1; }
+        .sales-alert h4 { font-size: 15px; margin-bottom: 4px; color: #4a3f2a; }
         .sales-alert p { font-size: 13px; line-height: 1.55; }
-        .sales-alert .sa-days { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: #d9381e; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .5px; }
-        @keyframes salesAlertPulse { 0%,100% { box-shadow: 0 6px 20px rgba(217,56,30,0.12); } 50% { box-shadow: 0 6px 28px rgba(217,56,30,0.32); } }
 
         /* ===== HISTORIQUE DES COMMANDES ===== */
         .hist-tools { display: flex; gap: 8px; margin: 0.6rem 0; flex-wrap: wrap; align-items: center; }
@@ -420,13 +418,12 @@
                 </div>
             </div>
 
-            <!-- ALERTE : aucune vente ce mois-ci -->
-            <div class="sales-alert" id="salesAlert" role="alert">
-                <div class="sa-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <!-- INFO : aucune vente ce mois-ci -->
+            <div class="sales-alert" id="salesAlert" role="status">
+                <div class="sa-icon"><i class="fas fa-chart-line"></i></div>
                 <div>
-                    <h4>⚠️ Attention : aucune vente enregistrée depuis la mise en fonction du site</h4>
+                    <h4>Aucune vente enregistrée depuis la mise en fonction du site</h4>
                     <p id="salesAlertText"></p>
-                    <span class="sa-days" id="salesAlertDays"></span>
                 </div>
             </div>
 
@@ -1674,14 +1671,11 @@
         // L'alerte disparaît dès qu'une vente est enregistrée.
         // ============================================================
         var SALES_ALERT_TEXT = "Aucune vente ni chiffre d'affaires n'a été enregistré depuis la mise en fonction du site. " +
-            "Si aucune vente n'est réalisée avant la fin du mois, le site sera mis hors service, " +
-            "faute d'utilisation correcte de la plateforme comme convenu. " +
-            "Merci de publier vos produits, de les promouvoir et de traiter les commandes.";
+            "Pensez à publier vos produits, à les promouvoir et à traiter les commandes pour démarrer votre activité.";
 
         function updateSalesAlert() {
             var box = document.getElementById('salesAlert');
             if (!box) return;
-            var now = new Date();
             var paid = ['Confirmée', 'Expédiée', 'Livrée'];
             var totalRevenue = 0;
             var totalSales = 0;
@@ -1695,12 +1689,7 @@
                 box.classList.remove('show');
                 return;
             }
-            var lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-            var daysLeft = Math.max(0, lastDay.getDate() - now.getDate());
             document.getElementById('salesAlertText').textContent = SALES_ALERT_TEXT;
-            document.getElementById('salesAlertDays').textContent = daysLeft === 0
-                ? "⏳ Dernier jour du mois"
-                : "⏳ " + daysLeft + " jour" + (daysLeft > 1 ? "s" : "") + " restant" + (daysLeft > 1 ? "s" : "") + " avant la fin du mois";
             box.classList.add('show');
         }
 
