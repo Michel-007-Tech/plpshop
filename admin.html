@@ -776,6 +776,26 @@
                     <p style="color:var(--gray-warm);font-size:0.85rem;margin:0.5rem 0 1rem;"><i class="fas fa-shield-halved"></i> L'accès administrateur est sécurisé par Firebase Authentication.</p>
                     <button class="btn-submit" onclick="saveSettings()"><i class="fas fa-save"></i> Enregistrer</button>
                 </div>
+
+                <div class="data-section" style="border:1px solid #e74c3c33;">
+                    <h3 style="color:#e74c3c;"><i class="fas fa-power-off"></i> Mode maintenance</h3>
+                    <p style="color:var(--gray-warm);font-size:0.9rem;margin-bottom:1rem;">
+                        Quand ce mode est activé, le site public (<code>index.html</code>) affiche une page
+                        « Site en maintenance » à tous les visiteurs et bloque les nouvelles commandes.
+                        Cette page d'administration reste accessible normalement pour pouvoir le réactiver.
+                    </p>
+                    <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;margin-bottom:1rem;">
+                        <input type="checkbox" id="maintenanceToggle" style="width:20px;height:20px;">
+                        <span id="maintenanceStatusLabel" style="font-weight:600;">Site actif</span>
+                    </label>
+                    <div class="form-group-luxe">
+                        <label>Message affiché aux visiteurs (optionnel)</label>
+                        <input type="text" id="maintenanceMessage" placeholder="Ex : Mise à jour en cours, de retour très vite !">
+                    </div>
+                    <button class="btn-submit" style="background:#e74c3c;" onclick="saveMaintenanceMode()">
+                        <i class="fas fa-save"></i> Appliquer
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -2137,7 +2157,21 @@
             document.getElementById('siteEmail').value = s.email || '';
             document.getElementById('sitePhone').value = s.phone || '';
             document.getElementById('siteAddress').value = s.address || '';
+
+            document.getElementById('maintenanceToggle').checked = !!s.maintenanceMode;
+            document.getElementById('maintenanceMessage').value = s.maintenanceMessage || '';
+            updateMaintenanceStatusLabel();
         }
+
+        function updateMaintenanceStatusLabel() {
+            var on = document.getElementById('maintenanceToggle').checked;
+            var label = document.getElementById('maintenanceStatusLabel');
+            label.textContent = on ? '🔴 Site en maintenance (fermé au public)' : '🟢 Site actif';
+            label.style.color = on ? '#e74c3c' : 'var(--gray-warm)';
+        }
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.id === 'maintenanceToggle') updateMaintenanceStatusLabel();
+        });
 
         function saveSettings() {
             var s = {
@@ -2152,6 +2186,31 @@
             }).catch(function(err) {
                 console.error(err);
                 showToast('❌ Erreur lors de l\'enregistrement.', 'error');
+            });
+        }
+
+        function saveMaintenanceMode() {
+            var on = document.getElementById('maintenanceToggle').checked;
+            var msg = document.getElementById('maintenanceMessage').value.trim();
+            var verb = on ? 'fermer le site au public' : 'rouvrir le site au public';
+            if (!confirm('Confirmez-vous vouloir ' + verb + ' ?')) {
+                // On annule visuellement si l'admin se ravise
+                loadSettings();
+                return;
+            }
+            var s = Object.assign({}, settingsCache || {}, {
+                maintenanceMode: on,
+                maintenanceMessage: msg,
+                maintenanceUpdatedAt: new Date().toISOString(),
+                maintenanceUpdatedBy: (auth.currentUser && auth.currentUser.email) || 'admin'
+            });
+            setDocIn('settings', 'shop', s).then(function() {
+                settingsCache = s;
+                showToast(on ? '🔴 Site mis en maintenance.' : '🟢 Site réactivé.', 'success');
+            }).catch(function(err) {
+                console.error(err);
+                showToast('❌ Erreur lors de l\'enregistrement.', 'error');
+                loadSettings();
             });
         }
 

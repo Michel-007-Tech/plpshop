@@ -2034,6 +2034,42 @@
         }
 
         // ============================================================
+        // MODE MAINTENANCE
+        // Vérifie settings/shop.maintenanceMode (lecture publique autorisée
+        // par les règles Firestore). Si actif, remplace tout le contenu de
+        // la page par un écran de maintenance et arrête l'initialisation
+        // normale. Le propriétaire active/désactive ce mode lui-même depuis
+        // admin.html > Paramètres > Mode maintenance.
+        // ============================================================
+        function showMaintenanceScreen(message) {
+            document.body.innerHTML =
+                '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;' +
+                'flex-direction:column;text-align:center;padding:40px 20px;background:#0a0a0a;color:#fff;' +
+                'font-family:inherit;">' +
+                '<div style="font-size:3rem;margin-bottom:1rem;">🛠️</div>' +
+                '<h1 style="font-family:Georgia,serif;letter-spacing:1px;margin-bottom:0.75rem;">Site en maintenance</h1>' +
+                '<p style="max-width:480px;color:#ccc;line-height:1.6;">' +
+                (message ? String(message) : 'Nous effectuons une mise à jour. Le site sera de retour très bientôt, merci de votre patience !') +
+                '</p>' +
+                '</div>';
+            document.body.style.overflow = 'auto';
+        }
+
+        function checkMaintenanceMode() {
+            return getDocIn('settings', 'shop').then(function(snap) {
+                var s = snap.exists() ? snap.data() : {};
+                if (s && s.maintenanceMode) {
+                    showMaintenanceScreen(s.maintenanceMessage);
+                    return true;
+                }
+                return false;
+            }).catch(function() {
+                // En cas d'erreur réseau/lecture, on n'empêche pas l'accès au site
+                return false;
+            });
+        }
+
+        // ============================================================
         // INIT
         // ============================================================
         function init() {
@@ -2066,10 +2102,13 @@
             });
         });
 
-        loadAllFromDB().then(function() {
-            init();
-        }).catch(function() {
-            init();
+        checkMaintenanceMode().then(function(isDown) {
+            if (isDown) return; // page de maintenance déjà affichée, on n'initialise pas le reste
+            loadAllFromDB().then(function() {
+                init();
+            }).catch(function() {
+                init();
+            });
         });
 
         // Expose globals
